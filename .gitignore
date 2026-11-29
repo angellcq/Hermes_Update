@@ -436,3 +436,4 @@ payload/
 # Local scratch (agent notes, never committed)
 IDEA.md
 /.metaharness/
+/pelican-*.html
