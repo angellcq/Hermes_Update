@@ -4,6 +4,10 @@ namespace HermesInstaller
     {
         private System.ComponentModel.IContainer components = null;
 
+        private System.Windows.Forms.TabControl appTabs;
+        private System.Windows.Forms.TabPage hermesTab;
+        private System.Windows.Forms.TabPage claudeTab;
+        private System.Windows.Forms.TabPage codexTab;
         private System.Windows.Forms.TableLayoutPanel rootLayout;
         private System.Windows.Forms.TableLayoutPanel headerPanel;
         private System.Windows.Forms.Label lblTitle;
@@ -106,8 +110,10 @@ namespace HermesInstaller
 
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
+            this.appTabs = new System.Windows.Forms.TabControl();
+            this.hermesTab = new System.Windows.Forms.TabPage();
             this.rootLayout = new System.Windows.Forms.TableLayoutPanel();
             this.headerPanel = new System.Windows.Forms.TableLayoutPanel();
             this.lblTitle = new System.Windows.Forms.Label();
@@ -190,6 +196,10 @@ namespace HermesInstaller
             this.btnSaveLog = new System.Windows.Forms.Button();
             this.btnOpenLogs = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
+            this.claudeTab = new System.Windows.Forms.TabPage();
+            this.codexTab = new System.Windows.Forms.TabPage();
+            this.appTabs.SuspendLayout();
+            this.hermesTab.SuspendLayout();
             this.rootLayout.SuspendLayout();
             this.headerPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitMain)).BeginInit();
@@ -219,6 +229,30 @@ namespace HermesInstaller
             this.buttonBar.SuspendLayout();
             this.SuspendLayout();
             // 
+            // appTabs
+            // 
+            this.appTabs.Controls.Add(this.hermesTab);
+            this.appTabs.Controls.Add(this.claudeTab);
+            this.appTabs.Controls.Add(this.codexTab);
+            this.appTabs.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.appTabs.Location = new System.Drawing.Point(0, 0);
+            this.appTabs.Margin = new System.Windows.Forms.Padding(0);
+            this.appTabs.Name = "appTabs";
+            this.appTabs.SelectedIndex = 0;
+            this.appTabs.Size = new System.Drawing.Size(1200, 860);
+            this.appTabs.TabIndex = 0;
+            // 
+            // hermesTab
+            // 
+            this.hermesTab.Controls.Add(this.rootLayout);
+            this.hermesTab.Location = new System.Drawing.Point(4, 26);
+            this.hermesTab.Name = "hermesTab";
+            this.hermesTab.Padding = new System.Windows.Forms.Padding(3);
+            this.hermesTab.Size = new System.Drawing.Size(1192, 830);
+            this.hermesTab.TabIndex = 0;
+            this.hermesTab.Text = "Hermes Agent";
+            this.hermesTab.UseVisualStyleBackColor = true;
+            // 
             // rootLayout
             // 
             this.rootLayout.ColumnCount = 1;
@@ -227,14 +261,14 @@ namespace HermesInstaller
             this.rootLayout.Controls.Add(this.splitMain, 0, 1);
             this.rootLayout.Controls.Add(this.bottomLayout, 0, 2);
             this.rootLayout.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.rootLayout.Location = new System.Drawing.Point(0, 0);
+            this.rootLayout.Location = new System.Drawing.Point(3, 3);
             this.rootLayout.Margin = new System.Windows.Forms.Padding(0);
             this.rootLayout.Name = "rootLayout";
             this.rootLayout.RowCount = 3;
             this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 66F));
             this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 56F));
             this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 44F));
-            this.rootLayout.Size = new System.Drawing.Size(1200, 860);
+            this.rootLayout.Size = new System.Drawing.Size(1186, 824);
             this.rootLayout.TabIndex = 0;
             // 
             // headerPanel
@@ -253,7 +287,7 @@ namespace HermesInstaller
             this.headerPanel.RowCount = 2;
             this.headerPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.headerPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.headerPanel.Size = new System.Drawing.Size(1200, 66);
+            this.headerPanel.Size = new System.Drawing.Size(1186, 66);
             this.headerPanel.TabIndex = 0;
             // 
             // lblTitle
@@ -285,7 +319,7 @@ namespace HermesInstaller
             this.lblStatus.AutoSize = true;
             this.lblStatus.Font = new System.Drawing.Font("Microsoft YaHei UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblStatus.ForeColor = System.Drawing.Color.DimGray;
-            this.lblStatus.Location = new System.Drawing.Point(1118, 27);
+            this.lblStatus.Location = new System.Drawing.Point(1104, 27);
             this.lblStatus.Margin = new System.Windows.Forms.Padding(12, 6, 0, 0);
             this.lblStatus.Name = "lblStatus";
             this.headerPanel.SetRowSpan(this.lblStatus, 2);
@@ -308,8 +342,8 @@ namespace HermesInstaller
             // splitMain.Panel2
             // 
             this.splitMain.Panel2.Controls.Add(this.rightScroll);
-            this.splitMain.Size = new System.Drawing.Size(1200, 444);
-            this.splitMain.SplitterDistance = 696;
+            this.splitMain.Size = new System.Drawing.Size(1186, 424);
+            this.splitMain.SplitterDistance = 687;
             this.splitMain.TabIndex = 1;
             // 
             // leftLayout
@@ -325,7 +359,7 @@ namespace HermesInstaller
             this.leftLayout.RowCount = 2;
             this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34F));
             this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.leftLayout.Size = new System.Drawing.Size(696, 444);
+            this.leftLayout.Size = new System.Drawing.Size(687, 424);
             this.leftLayout.TabIndex = 0;
             // 
             // toolbar
@@ -337,7 +371,7 @@ namespace HermesInstaller
             this.toolbar.Location = new System.Drawing.Point(10, 4);
             this.toolbar.Margin = new System.Windows.Forms.Padding(0);
             this.toolbar.Name = "toolbar";
-            this.toolbar.Size = new System.Drawing.Size(680, 34);
+            this.toolbar.Size = new System.Drawing.Size(671, 34);
             this.toolbar.TabIndex = 0;
             this.toolbar.WrapContents = false;
             // 
@@ -380,7 +414,7 @@ namespace HermesInstaller
             this.tabs.Location = new System.Drawing.Point(13, 41);
             this.tabs.Name = "tabs";
             this.tabs.SelectedIndex = 0;
-            this.tabs.Size = new System.Drawing.Size(674, 392);
+            this.tabs.Size = new System.Drawing.Size(665, 372);
             this.tabs.TabIndex = 1;
             // 
             // envTab
@@ -390,7 +424,7 @@ namespace HermesInstaller
             this.envTab.Location = new System.Drawing.Point(4, 26);
             this.envTab.Name = "envTab";
             this.envTab.Padding = new System.Windows.Forms.Padding(3);
-            this.envTab.Size = new System.Drawing.Size(666, 362);
+            this.envTab.Size = new System.Drawing.Size(657, 342);
             this.envTab.TabIndex = 0;
             this.envTab.Text = "环境检测";
             // 
@@ -402,8 +436,8 @@ namespace HermesInstaller
             this.dgvProbe.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvProbe.BackgroundColor = System.Drawing.Color.White;
             this.dgvProbe.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F);
-            this.dgvProbe.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F);
+            this.dgvProbe.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle9;
             this.dgvProbe.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colProbeCategory,
             this.colProbeItem,
@@ -418,7 +452,7 @@ namespace HermesInstaller
             this.dgvProbe.ReadOnly = true;
             this.dgvProbe.RowHeadersVisible = false;
             this.dgvProbe.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvProbe.Size = new System.Drawing.Size(660, 356);
+            this.dgvProbe.Size = new System.Drawing.Size(651, 336);
             this.dgvProbe.TabIndex = 0;
             // 
             // colProbeCategory
@@ -476,7 +510,7 @@ namespace HermesInstaller
             this.netTab.Location = new System.Drawing.Point(4, 22);
             this.netTab.Name = "netTab";
             this.netTab.Padding = new System.Windows.Forms.Padding(3);
-            this.netTab.Size = new System.Drawing.Size(666, 404);
+            this.netTab.Size = new System.Drawing.Size(666, 366);
             this.netTab.TabIndex = 1;
             this.netTab.Text = "镜像检测";
             // 
@@ -488,8 +522,8 @@ namespace HermesInstaller
             this.dgvNetwork.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvNetwork.BackgroundColor = System.Drawing.Color.White;
             this.dgvNetwork.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F);
-            this.dgvNetwork.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle10.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F);
+            this.dgvNetwork.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle10;
             this.dgvNetwork.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colNetworkCategory,
             this.colNetworkName,
@@ -504,7 +538,7 @@ namespace HermesInstaller
             this.dgvNetwork.ReadOnly = true;
             this.dgvNetwork.RowHeadersVisible = false;
             this.dgvNetwork.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvNetwork.Size = new System.Drawing.Size(660, 398);
+            this.dgvNetwork.Size = new System.Drawing.Size(660, 360);
             this.dgvNetwork.TabIndex = 0;
             // 
             // colNetworkCategory
@@ -563,7 +597,7 @@ namespace HermesInstaller
             this.rightScroll.Location = new System.Drawing.Point(0, 0);
             this.rightScroll.Name = "rightScroll";
             this.rightScroll.Padding = new System.Windows.Forms.Padding(0, 4, 8, 8);
-            this.rightScroll.Size = new System.Drawing.Size(500, 444);
+            this.rightScroll.Size = new System.Drawing.Size(495, 424);
             this.rightScroll.TabIndex = 0;
             // 
             // rightLayout
@@ -584,7 +618,7 @@ namespace HermesInstaller
             this.rightLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.rightLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.rightLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.rightLayout.Size = new System.Drawing.Size(475, 838);
+            this.rightLayout.Size = new System.Drawing.Size(470, 833);
             this.rightLayout.TabIndex = 0;
             // 
             // cliGroup
@@ -596,7 +630,7 @@ namespace HermesInstaller
             this.cliGroup.Location = new System.Drawing.Point(3, 3);
             this.cliGroup.Name = "cliGroup";
             this.cliGroup.Padding = new System.Windows.Forms.Padding(8);
-            this.cliGroup.Size = new System.Drawing.Size(469, 249);
+            this.cliGroup.Size = new System.Drawing.Size(464, 249);
             this.cliGroup.TabIndex = 0;
             this.cliGroup.TabStop = false;
             this.cliGroup.Text = "Hermes CLI";
@@ -615,7 +649,7 @@ namespace HermesInstaller
             this.cliLayout.RowCount = 2;
             this.cliLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.cliLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.cliLayout.Size = new System.Drawing.Size(453, 103);
+            this.cliLayout.Size = new System.Drawing.Size(448, 103);
             this.cliLayout.TabIndex = 0;
             // 
             // lblCliState
@@ -701,7 +735,7 @@ namespace HermesInstaller
             this.desktopGroup.Location = new System.Drawing.Point(3, 258);
             this.desktopGroup.Name = "desktopGroup";
             this.desktopGroup.Padding = new System.Windows.Forms.Padding(8);
-            this.desktopGroup.Size = new System.Drawing.Size(469, 211);
+            this.desktopGroup.Size = new System.Drawing.Size(464, 211);
             this.desktopGroup.TabIndex = 1;
             this.desktopGroup.TabStop = false;
             this.desktopGroup.Text = "Hermes 桌面端";
@@ -720,7 +754,7 @@ namespace HermesInstaller
             this.desktopLayout.RowCount = 2;
             this.desktopLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.desktopLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.desktopLayout.Size = new System.Drawing.Size(453, 65);
+            this.desktopLayout.Size = new System.Drawing.Size(448, 65);
             this.desktopLayout.TabIndex = 0;
             // 
             // lblDesktopState
@@ -795,7 +829,7 @@ namespace HermesInstaller
             this.optionsGroup.Location = new System.Drawing.Point(3, 475);
             this.optionsGroup.Name = "optionsGroup";
             this.optionsGroup.Padding = new System.Windows.Forms.Padding(8);
-            this.optionsGroup.Size = new System.Drawing.Size(469, 335);
+            this.optionsGroup.Size = new System.Drawing.Size(464, 330);
             this.optionsGroup.TabIndex = 2;
             this.optionsGroup.TabStop = false;
             this.optionsGroup.Text = "安装选项";
@@ -839,7 +873,7 @@ namespace HermesInstaller
             this.optLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.optLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.optLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.optLayout.Size = new System.Drawing.Size(453, 303);
+            this.optLayout.Size = new System.Drawing.Size(448, 298);
             this.optLayout.TabIndex = 0;
             // 
             // lblCapChannel
@@ -862,13 +896,13 @@ namespace HermesInstaller
             this.cmbChannel.Location = new System.Drawing.Point(92, 3);
             this.cmbChannel.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
             this.cmbChannel.Name = "cmbChannel";
-            this.cmbChannel.Size = new System.Drawing.Size(361, 25);
+            this.cmbChannel.Size = new System.Drawing.Size(356, 25);
             this.cmbChannel.TabIndex = 1;
             // 
             // lblCapRepo
             // 
             this.lblCapRepo.AutoSize = true;
-            this.lblCapRepo.Location = new System.Drawing.Point(0, 37);
+            this.lblCapRepo.Location = new System.Drawing.Point(0, 32);
             this.lblCapRepo.Margin = new System.Windows.Forms.Padding(0, 6, 6, 3);
             this.lblCapRepo.Name = "lblCapRepo";
             this.lblCapRepo.Size = new System.Drawing.Size(56, 17);
@@ -883,16 +917,16 @@ namespace HermesInstaller
             "https://github.com/NousResearch/hermes-agent.git",
             "https://ghproxy.net/https://github.com/NousResearch/hermes-agent.git",
             "https://gh-proxy.com/https://github.com/NousResearch/hermes-agent.git"});
-            this.cmbRepoMirror.Location = new System.Drawing.Point(92, 34);
+            this.cmbRepoMirror.Location = new System.Drawing.Point(92, 29);
             this.cmbRepoMirror.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
             this.cmbRepoMirror.Name = "cmbRepoMirror";
-            this.cmbRepoMirror.Size = new System.Drawing.Size(361, 25);
+            this.cmbRepoMirror.Size = new System.Drawing.Size(356, 25);
             this.cmbRepoMirror.TabIndex = 3;
             // 
             // lblCapElectron
             // 
             this.lblCapElectron.AutoSize = true;
-            this.lblCapElectron.Location = new System.Drawing.Point(0, 63);
+            this.lblCapElectron.Location = new System.Drawing.Point(0, 58);
             this.lblCapElectron.Margin = new System.Windows.Forms.Padding(0, 6, 6, 3);
             this.lblCapElectron.Name = "lblCapElectron";
             this.lblCapElectron.Size = new System.Drawing.Size(55, 17);
@@ -905,16 +939,16 @@ namespace HermesInstaller
             this.cmbElectronMirror.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cmbElectronMirror.Items.AddRange(new object[] {
             "https://npmmirror.com/mirrors/electron/"});
-            this.cmbElectronMirror.Location = new System.Drawing.Point(92, 60);
+            this.cmbElectronMirror.Location = new System.Drawing.Point(92, 55);
             this.cmbElectronMirror.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
             this.cmbElectronMirror.Name = "cmbElectronMirror";
-            this.cmbElectronMirror.Size = new System.Drawing.Size(361, 25);
+            this.cmbElectronMirror.Size = new System.Drawing.Size(356, 25);
             this.cmbElectronMirror.TabIndex = 5;
             // 
             // lblCapBuilder
             // 
             this.lblCapBuilder.AutoSize = true;
-            this.lblCapBuilder.Location = new System.Drawing.Point(0, 89);
+            this.lblCapBuilder.Location = new System.Drawing.Point(0, 84);
             this.lblCapBuilder.Margin = new System.Windows.Forms.Padding(0, 6, 6, 3);
             this.lblCapBuilder.Name = "lblCapBuilder";
             this.lblCapBuilder.Size = new System.Drawing.Size(56, 17);
@@ -927,16 +961,16 @@ namespace HermesInstaller
             this.cmbBuilderMirror.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cmbBuilderMirror.Items.AddRange(new object[] {
             "https://npmmirror.com/mirrors/electron-builder-binaries/"});
-            this.cmbBuilderMirror.Location = new System.Drawing.Point(92, 86);
+            this.cmbBuilderMirror.Location = new System.Drawing.Point(92, 81);
             this.cmbBuilderMirror.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
             this.cmbBuilderMirror.Name = "cmbBuilderMirror";
-            this.cmbBuilderMirror.Size = new System.Drawing.Size(361, 25);
+            this.cmbBuilderMirror.Size = new System.Drawing.Size(356, 25);
             this.cmbBuilderMirror.TabIndex = 7;
             // 
             // lblCapNpm
             // 
             this.lblCapNpm.AutoSize = true;
-            this.lblCapNpm.Location = new System.Drawing.Point(0, 115);
+            this.lblCapNpm.Location = new System.Drawing.Point(0, 110);
             this.lblCapNpm.Margin = new System.Windows.Forms.Padding(0, 6, 6, 3);
             this.lblCapNpm.Name = "lblCapNpm";
             this.lblCapNpm.Size = new System.Drawing.Size(62, 17);
@@ -950,16 +984,16 @@ namespace HermesInstaller
             this.cmbNpmRegistry.Items.AddRange(new object[] {
             "https://registry.npmmirror.com",
             "https://registry.npmjs.org"});
-            this.cmbNpmRegistry.Location = new System.Drawing.Point(92, 112);
+            this.cmbNpmRegistry.Location = new System.Drawing.Point(92, 107);
             this.cmbNpmRegistry.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
             this.cmbNpmRegistry.Name = "cmbNpmRegistry";
-            this.cmbNpmRegistry.Size = new System.Drawing.Size(361, 25);
+            this.cmbNpmRegistry.Size = new System.Drawing.Size(356, 25);
             this.cmbNpmRegistry.TabIndex = 9;
             // 
             // lblCapPip
             // 
             this.lblCapPip.AutoSize = true;
-            this.lblCapPip.Location = new System.Drawing.Point(0, 141);
+            this.lblCapPip.Location = new System.Drawing.Point(0, 136);
             this.lblCapPip.Margin = new System.Windows.Forms.Padding(0, 6, 6, 3);
             this.lblCapPip.Name = "lblCapPip";
             this.lblCapPip.Size = new System.Drawing.Size(60, 17);
@@ -974,17 +1008,17 @@ namespace HermesInstaller
             "https://pypi.tuna.tsinghua.edu.cn/simple",
             "https://mirrors.aliyun.com/pypi/simple/",
             "https://pypi.org/simple"});
-            this.cmbPipIndex.Location = new System.Drawing.Point(92, 138);
+            this.cmbPipIndex.Location = new System.Drawing.Point(92, 133);
             this.cmbPipIndex.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
             this.cmbPipIndex.Name = "cmbPipIndex";
-            this.cmbPipIndex.Size = new System.Drawing.Size(361, 25);
+            this.cmbPipIndex.Size = new System.Drawing.Size(356, 25);
             this.cmbPipIndex.TabIndex = 11;
             // 
             // chkSkipBrowser
             // 
             this.chkSkipBrowser.AutoSize = true;
             this.optLayout.SetColumnSpan(this.chkSkipBrowser, 2);
-            this.chkSkipBrowser.Location = new System.Drawing.Point(0, 167);
+            this.chkSkipBrowser.Location = new System.Drawing.Point(0, 162);
             this.chkSkipBrowser.Margin = new System.Windows.Forms.Padding(0, 6, 0, 0);
             this.chkSkipBrowser.Name = "chkSkipBrowser";
             this.chkSkipBrowser.Size = new System.Drawing.Size(201, 21);
@@ -996,7 +1030,7 @@ namespace HermesInstaller
             // 
             this.chkSkipComputerUse.AutoSize = true;
             this.optLayout.SetColumnSpan(this.chkSkipComputerUse, 2);
-            this.chkSkipComputerUse.Location = new System.Drawing.Point(0, 190);
+            this.chkSkipComputerUse.Location = new System.Drawing.Point(0, 185);
             this.chkSkipComputerUse.Margin = new System.Windows.Forms.Padding(0, 2, 0, 0);
             this.chkSkipComputerUse.Name = "chkSkipComputerUse";
             this.chkSkipComputerUse.Size = new System.Drawing.Size(123, 21);
@@ -1008,7 +1042,7 @@ namespace HermesInstaller
             // 
             this.chkBackup.AutoSize = true;
             this.optLayout.SetColumnSpan(this.chkBackup, 2);
-            this.chkBackup.Location = new System.Drawing.Point(0, 213);
+            this.chkBackup.Location = new System.Drawing.Point(0, 208);
             this.chkBackup.Margin = new System.Windows.Forms.Padding(0, 2, 0, 0);
             this.chkBackup.Name = "chkBackup";
             this.chkBackup.Size = new System.Drawing.Size(111, 21);
@@ -1020,7 +1054,7 @@ namespace HermesInstaller
             // 
             this.chkHostsFallback.AutoSize = true;
             this.optLayout.SetColumnSpan(this.chkHostsFallback, 2);
-            this.chkHostsFallback.Location = new System.Drawing.Point(0, 236);
+            this.chkHostsFallback.Location = new System.Drawing.Point(0, 231);
             this.chkHostsFallback.Margin = new System.Windows.Forms.Padding(0, 2, 0, 0);
             this.chkHostsFallback.Name = "chkHostsFallback";
             this.chkHostsFallback.Size = new System.Drawing.Size(266, 21);
@@ -1036,7 +1070,7 @@ namespace HermesInstaller
             this.optButtons.Controls.Add(this.btnFixHosts);
             this.optButtons.Controls.Add(this.btnRestoreHosts);
             this.optButtons.Controls.Add(this.btnProxy);
-            this.optButtons.Location = new System.Drawing.Point(0, 265);
+            this.optButtons.Location = new System.Drawing.Point(0, 260);
             this.optButtons.Margin = new System.Windows.Forms.Padding(0, 8, 0, 0);
             this.optButtons.Name = "optButtons";
             this.optButtons.Size = new System.Drawing.Size(400, 38);
@@ -1087,10 +1121,10 @@ namespace HermesInstaller
             this.hintLabel.AutoSize = true;
             this.hintLabel.Dock = System.Windows.Forms.DockStyle.Top;
             this.hintLabel.ForeColor = System.Drawing.Color.Gray;
-            this.hintLabel.Location = new System.Drawing.Point(3, 813);
+            this.hintLabel.Location = new System.Drawing.Point(3, 808);
             this.hintLabel.Name = "hintLabel";
             this.hintLabel.Padding = new System.Windows.Forms.Padding(2, 8, 0, 0);
-            this.hintLabel.Size = new System.Drawing.Size(469, 25);
+            this.hintLabel.Size = new System.Drawing.Size(464, 25);
             this.hintLabel.TabIndex = 3;
             this.hintLabel.Text = "提示：默认使用镜像，无需管理员权限。只有镜像全部失败时才会提示修复 hosts。";
             // 
@@ -1102,14 +1136,14 @@ namespace HermesInstaller
             this.bottomLayout.Controls.Add(this.rtbLog, 0, 1);
             this.bottomLayout.Controls.Add(this.buttonBar, 0, 2);
             this.bottomLayout.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.bottomLayout.Location = new System.Drawing.Point(3, 513);
+            this.bottomLayout.Location = new System.Drawing.Point(3, 493);
             this.bottomLayout.Name = "bottomLayout";
             this.bottomLayout.Padding = new System.Windows.Forms.Padding(10, 4, 10, 8);
             this.bottomLayout.RowCount = 3;
             this.bottomLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this.bottomLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.bottomLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
-            this.bottomLayout.Size = new System.Drawing.Size(1194, 344);
+            this.bottomLayout.Size = new System.Drawing.Size(1180, 328);
             this.bottomLayout.TabIndex = 2;
             // 
             // progressPanel
@@ -1124,7 +1158,7 @@ namespace HermesInstaller
             this.progressPanel.Name = "progressPanel";
             this.progressPanel.RowCount = 1;
             this.progressPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.progressPanel.Size = new System.Drawing.Size(1168, 34);
+            this.progressPanel.Size = new System.Drawing.Size(1154, 34);
             this.progressPanel.TabIndex = 0;
             // 
             // pb
@@ -1143,7 +1177,7 @@ namespace HermesInstaller
             this.lblProgress.ForeColor = System.Drawing.Color.DimGray;
             this.lblProgress.Location = new System.Drawing.Point(303, 0);
             this.lblProgress.Name = "lblProgress";
-            this.lblProgress.Size = new System.Drawing.Size(862, 34);
+            this.lblProgress.Size = new System.Drawing.Size(848, 34);
             this.lblProgress.TabIndex = 1;
             this.lblProgress.Text = "就绪";
             this.lblProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -1160,7 +1194,7 @@ namespace HermesInstaller
             this.rtbLog.Location = new System.Drawing.Point(13, 47);
             this.rtbLog.Name = "rtbLog";
             this.rtbLog.ReadOnly = true;
-            this.rtbLog.Size = new System.Drawing.Size(1168, 248);
+            this.rtbLog.Size = new System.Drawing.Size(1154, 232);
             this.rtbLog.TabIndex = 1;
             this.rtbLog.Text = "";
             this.rtbLog.WordWrap = false;
@@ -1174,16 +1208,16 @@ namespace HermesInstaller
             this.buttonBar.Controls.Add(this.btnCancel);
             this.buttonBar.Dock = System.Windows.Forms.DockStyle.Fill;
             this.buttonBar.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-            this.buttonBar.Location = new System.Drawing.Point(13, 301);
+            this.buttonBar.Location = new System.Drawing.Point(13, 285);
             this.buttonBar.Name = "buttonBar";
             this.buttonBar.Padding = new System.Windows.Forms.Padding(0, 4, 0, 0);
-            this.buttonBar.Size = new System.Drawing.Size(1168, 32);
+            this.buttonBar.Size = new System.Drawing.Size(1154, 32);
             this.buttonBar.TabIndex = 2;
             this.buttonBar.WrapContents = false;
             // 
             // btnAbout
             // 
-            this.btnAbout.Location = new System.Drawing.Point(1088, 4);
+            this.btnAbout.Location = new System.Drawing.Point(1074, 4);
             this.btnAbout.Margin = new System.Windows.Forms.Padding(0, 0, 8, 8);
             this.btnAbout.Name = "btnAbout";
             this.btnAbout.Size = new System.Drawing.Size(72, 30);
@@ -1193,7 +1227,7 @@ namespace HermesInstaller
             // 
             // btnOpenData
             // 
-            this.btnOpenData.Location = new System.Drawing.Point(972, 4);
+            this.btnOpenData.Location = new System.Drawing.Point(958, 4);
             this.btnOpenData.Margin = new System.Windows.Forms.Padding(0, 0, 8, 8);
             this.btnOpenData.Name = "btnOpenData";
             this.btnOpenData.Size = new System.Drawing.Size(108, 30);
@@ -1203,7 +1237,7 @@ namespace HermesInstaller
             // 
             // btnSaveLog
             // 
-            this.btnSaveLog.Location = new System.Drawing.Point(876, 4);
+            this.btnSaveLog.Location = new System.Drawing.Point(862, 4);
             this.btnSaveLog.Margin = new System.Windows.Forms.Padding(0, 0, 8, 8);
             this.btnSaveLog.Name = "btnSaveLog";
             this.btnSaveLog.Size = new System.Drawing.Size(88, 30);
@@ -1213,7 +1247,7 @@ namespace HermesInstaller
             // 
             // btnOpenLogs
             // 
-            this.btnOpenLogs.Location = new System.Drawing.Point(760, 4);
+            this.btnOpenLogs.Location = new System.Drawing.Point(746, 4);
             this.btnOpenLogs.Margin = new System.Windows.Forms.Padding(0, 0, 8, 8);
             this.btnOpenLogs.Name = "btnOpenLogs";
             this.btnOpenLogs.Size = new System.Drawing.Size(108, 30);
@@ -1224,7 +1258,7 @@ namespace HermesInstaller
             // btnCancel
             // 
             this.btnCancel.Enabled = false;
-            this.btnCancel.Location = new System.Drawing.Point(680, 4);
+            this.btnCancel.Location = new System.Drawing.Point(666, 4);
             this.btnCancel.Margin = new System.Windows.Forms.Padding(0, 0, 8, 8);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(72, 30);
@@ -1232,15 +1266,37 @@ namespace HermesInstaller
             this.btnCancel.Text = "取消";
             this.btnCancel.UseVisualStyleBackColor = true;
             // 
+            // claudeTab
+            // 
+            this.claudeTab.Location = new System.Drawing.Point(4, 26);
+            this.claudeTab.Name = "claudeTab";
+            this.claudeTab.Padding = new System.Windows.Forms.Padding(3);
+            this.claudeTab.Size = new System.Drawing.Size(1192, 830);
+            this.claudeTab.TabIndex = 1;
+            this.claudeTab.Text = "Claude Code CLI";
+            this.claudeTab.UseVisualStyleBackColor = true;
+            // 
+            // codexTab
+            // 
+            this.codexTab.Location = new System.Drawing.Point(4, 26);
+            this.codexTab.Name = "codexTab";
+            this.codexTab.Padding = new System.Windows.Forms.Padding(3);
+            this.codexTab.Size = new System.Drawing.Size(1192, 830);
+            this.codexTab.TabIndex = 2;
+            this.codexTab.Text = "Codex CLI";
+            this.codexTab.UseVisualStyleBackColor = true;
+            // 
             // MainForm
             // 
             this.ClientSize = new System.Drawing.Size(1200, 860);
-            this.Controls.Add(this.rootLayout);
+            this.Controls.Add(this.appTabs);
             this.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F);
             this.MinimumSize = new System.Drawing.Size(1000, 700);
             this.Name = "MainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Hermes 安装助手";
+            this.appTabs.ResumeLayout(false);
+            this.hermesTab.ResumeLayout(false);
             this.rootLayout.ResumeLayout(false);
             this.headerPanel.ResumeLayout(false);
             this.headerPanel.PerformLayout();

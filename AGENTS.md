@@ -1,7 +1,7 @@
 # Hermes Update — 项目技术地图
 
 > 面向 agent 的项目速览。用户文档见 `README.md`。
-> 本文所有数字取自 **2026-11-26 `codegraph` 全量索引复核**（codegraph 1.6.0 / extraction 25 / `index_state=complete`）：**E19（11-26 CLI 升级监控七项修复）交付后 30 个 C# 文件 / 13,331 行（`splitlines` 口径，排除 bin/obj）/ 1,190 节点 / 3,297 边 / DB 4.16MB**。改代码后先 `codegraph sync`，再用 `codegraph status` 复核，最后回来改这里被影响的数字。
+> 本文所有数字取自 **2026-11-29 `codegraph` 增量同步复核**（`index_state=complete`）：**E20-2（11-29 CLI Tab 四项迭代）交付后 33 个 C# 文件 / 14,277 行（`find -exec cat + | wc -l` 口径，排除 bin/obj）/ 1,277 节点 / 3,536 边 / DB 4.47MB**。改代码后先 `codegraph sync`，再用 `codegraph status` 复核，最后回来改这里被影响的数字。
 > **口径互斥时以本节为准**：规模看 `codegraph status`（或 `select count(*) from files`），不看 `project_metadata.index_files_discovered`（`sync` 不写回该字段，会停在最后一次全量索引的值）。行数口径是 `splitlines`（`HostsFixer.cs` 结尾无换行，`wc -l` 会少算 1 行）。符号数口径是 `codegraph files` 输出的 `node_count`（含该文件的 file/namespace/import 节点）。
 
 ## 1. 项目定位
@@ -117,6 +117,28 @@ E16-2 后基线：**30 文件 / 13,011 行 / 1,184 节点 / 3,259 边 / DB 3.88M
 | **P2-7** | update 的 `⚠ Could not refresh release history (… fetch --quiet --filter=blob:none --no-tags origin refs/tags/v*:refs/tags/v* … non-zero exit status 1)` | **不改本项目代码**（实测归因见 §9）。真因：本地 `v0.23.0` 是轻量标签 `2bd378ed…`，origin/upstream 的是附注标签对象 `df177429…`（剥壳后同为 `2bd378ed…`），不带 `--force` 的 fetch 判 `(would clobber existing tag)` 拒绝；去掉 `--filter=blob:none` 仍失败、加 E8 五变量仍失败（只是被 `--quiet` 吞了原因）⇒ 与 blob:none 和我们的 git 配置**都无关**。用户侧修复：`git fetch origin --tags --force` |
 
 **行数/符号变化（E19 后）**：`Core/DependencyPrefetcher.cs` 1,292→**1,373**、`Core/InstallerEngine.cs` 1,416→**1,561**（新增 `TryGracefulGatewayStopAsync` / `HermesProcessPresent`）、`Core/ProxyRuntime.cs` 294→**322**、`MainForm.cs` 892→**899**。E19 后基线 **30 文件 / 13,331 行 / 1,190 节点 / 3,297 边 / DB 4.16MB**；`build.ps1` 0 警告 0 错误，`dist/HermesInstaller/HermesInstaller.exe` **292.0 KB** + zip **128.0 KB**。P1-5 与 P0-2 的**功能级验证留待下一次真机升级**（观察点：日志应出现 `[STOP] …`、`[PREFETCH-FORK] …`、三态结论行、`[PROXY] 代理已收摊…`）。
+
+**E20（2026-11-28，主窗体三 Tab 改造）**：主窗体外层新增 `appTabs` TabControl（Dock=Fill 作根控件），三个 Tab：「Hermes Agent」（= 原界面整体套入，rootLayout 原样迁入，现有控件与 Hermes 管线零改动）/「Claude Code CLI」/「Codex CLI」。两个新 Tab 走 **npm 全局安装**通道（用户确认选型：npm 而非官方安装脚本/GitHub 二进制，复用 npmmirror 与代理基建），**不扩展 OperationKind、不走 RunOperationAsync**：
+
+| # | 改动 | 位置 |
+|---|---|---|
+| ① | Designer 六处编辑：字段声明 / new 区 / Suspend 区 / 4 个配置块 / `Controls.Add` / Resume 区。**唯一删旧编辑**：`this.Controls.Add(this.rootLayout)` → `this.Controls.Add(this.appTabs)`，rootLayout 整体迁入 `hermesTab.Controls`（rootLayout 自身配置一字未动）。TabControl/TabPage 不是 ISupportInitialize，无 BeginInit | `MainForm.Designer.cs` 1,285→**1,345** 行 |
+| ② | 参数化面板 UserControl（显示名/包名/命令名三参）：检测/安装/更新三按钮 + 状态标签（未安装/已装 vX→可更新 vY/已是最新，四态着色）+ 进度行 + **独立 RichTextBox 日志**（独立 Logger 实例，`<logName>Install/Update/Detect-*.log` 落盘；着色/2MB 清空/`IsHandleCreated` 守卫复制自 MainForm.AppendLog）。busy 禁三按钮；「更新」仅本地已装时可用；安装/更新前确认框；关窗 `Shutdown()` 取消+释放 Logger | `Ui/CliToolPanel.cs` **325** 行/33 符号 + `.Designer.cs` **154** 行/14 符号（新增） |
+| ③ | npm 工具管理器：`DetectAsync`（`npm --version` → `<cmd> --version` → `npm view <pkg> version` 三连，npm 缺失即短路）与 `InstallOrUpdateAsync`（`cmd.exe /d /c npm install -g <pkg>[@latest]`——npm/claude/codex 都是 `%APPDATA%\npm` 下 .cmd shim，直启不可靠须 cmd 包裹）。预算用冻结表 `RetryPolicy.For(OperationClass.NpmCi)`（无进展 120s/总 900s），探测类 EndpointProbe 15s/30s。env 只注入 `npm_config_registry`/`NPM_CONFIG_REGISTRY`（Settings.NpmRegistry 非空优先，否则 Mirrors.NpmRegistry）+ SSH 代理启用时 `ProxyRuntime.EnsureStartedAsync`/`ApplyToEnvironment`（finally Stop）。**静态 `SemaphoreSlim(1,1)` 串行化全部操作**：两 Tab 并发 `npm -g` 会争写全局目录，且 ProxyRuntime 是进程级单例不允许一边用一边停 | `Core/CliToolManager.cs` **225** 行/26 符号（新增） |
+| ④ | MainForm 接线：ctor 尾 `CreateCliToolPanels()`（面板 Dock=Fill 塞进 claudeTab/codexTab；settingsProvider=`() => { ApplySettingsFromUi(); return _settings; }`，改了 registry 未点「应用」也生效）；`SetBusy` 联动禁用两面板；`RunOperationAsync` 入口加 `CliToolManager.GlobalBusy` 守卫（CLI 任务进行中拒绝 Hermes 操作，防代理被半路收摊）；`OnFormClosing` 面板 busy 并入退出确认 + 逐面板 `Shutdown()` | `MainForm.cs` 892→**933** 行 |
+
+E20 后基线 **33 文件 / 14,128 行（`find … -exec cat + \| wc -l` 口径）/ 1,270 节点 / 3,507 边 / DB 4.47MB**；`build.ps1` 0 警告 0 错误，exe **309.0 KB** + zip **134.8 KB**。已验证：#Strings/#US 双对齐确认新符号与文案入 exe；真机冒烟启动正常。**功能级验证留待真机操作**（观察点：三 Tab 布局与 Hermes 页视觉零变化、检测→安装→更新闭环、双页并发第二个显示等待提示、SSH 代理启用时 npm 走桥、安装中关窗无 node 残留进程）。
+
+**E20-2（2026-11-29，四项迭代：标识 / 代理开关 / 并发共享代理 / gateway 重启）**：头版真机验证后的用户反馈四件套：
+
+| # | 需求 | 实现 |
+|---|---|---|
+| ① | 两个 CLI 页切过去分不清谁是谁 | 面板新增标题头：工具名（YaHei UI 12F Bold，Claude 橙 `(217,119,6)` / Codex 青绿 `(15,118,110)`，ctor 加 `Color accentColor` 参数）+ 灰色信息行 `npm 包: X · 命令: Y · registry: Z`（`UpdateHeaderInfo`，tab 显示时与操作后刷新） | 
+| ② | 两个 CLI 页的代理启用的设置位置 | 按钮行加「SSH 代理」`_chkProxy`：**写的就是全局 `Settings.SshProxyEnabled`**（与 Hermes 页「代理设置」对话框同一字段），Changed 即 `Save()` 并写面板日志；显示同步靠 `VisibleChanged`（tab 切换）+ `UpdateHeaderInfo` 里先摘事件再赋值防回环 |
+| ③ | 三个 agent 同时更新时不要重复启停代理 | **`ProxyRuntime` 改引用计数 + 启动闸门**：`EnsureStartedAsync` 每个成功调用 `Interlocked.Increment(_refCount)`（桥已活的复用路径也 +1），配对 `Stop()` 减一——`>0` 只留痕「仍有 N 个操作在共享代理，暂不收摊」、`=0` 才真收摊、`<0`（未配对）归零静默返回；新增 `StartGate`（SemaphoreSlim）串行化起隧道防并发 Ensure 各起一条互相顶掉。同时放开并发：删掉 `CliToolManager` 的静态信号量与 `GlobalBusy`、删掉 MainForm `RunOperationAsync` 的 CLI 守卫与 `SetBusy` 的面板禁用——Hermes 更新与两个 CLI 更新可三人同时跑，共享一条隧道 |
+| ④ | 任一 CLI 更新完成后跑 `hermes gateway restart` | `CliToolManager.RestartHermesGatewayAsync`：`HermesPaths.CliLauncherPresent` 才执行；`cmd /d /c hermes gateway restart`，**env 传 null**（继承本进程干净环境，刻意不走代理——gateway 是长驻进程，重启让它丢掉历史操作残留的代理变量回到默认网络）；Generic 类覆盖 NoProgress 60s / 总 180s；失败/超时只 Warn 不影响更新结论。面板在 `RunInstallAsync` 成功分支调用（先 restart 后 detect） |
+
+E20-2 后基线 **33 文件 / 14,277 行 / 1,277 节点 / 3,536 边 / DB 4.47MB**；exe **311.5 KB** + zip **135.7 KB**，0 警告 0 错误。已真机截图验证 ①②（两页彩色标题 + 信息行 + 代理开关回显设置）；③④ 留待真机并发更新观察（日志观察点：第二个操作应出现 `[PROXY] 仍有 1 个操作在共享代理，暂不收摊`、最后收摊者写 `[PROXY] 代理已收摊`；CLI 更新成功后应出现 `重启 Hermes gateway` 段且 gateway 进程环境无 proxy 变量）。
 
 
 ```
@@ -291,7 +313,7 @@ pwsh -File .\build\build.ps1                     # Release 构建 + 打包（35 
 pwsh -File .\build\build.ps1 -Configuration Debug # 换配置
 ```
 
-**实测基线（2026-11-26 E19 交付后，SDK 10.0.402 / pwsh 可用）**：`dotnet build` **0 警告 0 错误**（~2.7s），产物 `dist/HermesInstaller/HermesInstaller.exe`（**292.0 KB**）+ `dist/HermesInstaller-win-x64.zip`（**128.0 KB**）。历史基线：E14 280.5 KB / 123.7 KB、E17 288.5 KB / 128.5 KB、E14 前 158.5 KB / 76.4 KB。这两个数字就是「改完没破坏构建」的对照基线；出现警告先当成新引入的问题查。
+**实测基线（2026-11-29 E20-2 交付后，SDK 10.0.402 / pwsh 可用）**：`dotnet build` **0 警告 0 错误**（~7.6s），产物 `dist/HermesInstaller/HermesInstaller.exe`（**311.5 KB**）+ `dist/HermesInstaller-win-x64.zip`（**135.7 KB**）。历史基线：E20 309.0 KB / 134.8 KB、E19 292.0 KB / 128.0 KB、E17 288.5 KB / 128.5 KB、E14 280.5 KB / 123.7 KB、E14 前 158.5 KB / 76.4 KB。这两个数字就是「改完没破坏构建」的对照基线；出现警告先当成新引入的问题查。
 
 **改完的静态自检手段（不需要真机升级）**：net48 的字符串字面量在 `#US` 堆是 **UTF-16**，验证新文案是否进了 exe 要**两种字节对齐都试**（`Encoding.Unicode.GetString(bytes)` 与 `GetString(bytes, 1, len - 1)`）；方法名在 UTF-8 `#Strings` 堆直接 `ASCII.Contains` 即可。E19 用这条确证了 `TryGracefulGatewayStopAsync`/`HermesProcessPresent`/`TimeoutSuffix`/`ErrorLine` 已编入，且 `ALL_PROXY`/`all_proxy` **全文件不存在**（注入已彻底移除）。
 
@@ -321,7 +343,7 @@ SSH 代理单独验证：`HermesInstaller.exe --ssh-proxy-test`（读 settings.j
 
 ## 10. 代码导航：用 codegraph，别全文搜
 
-索引在 `.codegraph/`（SQLite WAL，当前 4.16MB；自带 `.gitignore` 只保留自身，DB 不入库，但 `git status` 仍会显示 `?? .codegraph/`）。
+索引在 `.codegraph/`（SQLite WAL，当前 4.47MB；自带 `.gitignore` 只保留自身，DB 不入库，但 `git status` 仍会显示 `?? .codegraph/`）。
 
 ```bash
 codegraph status                # 索引是否最新 + 节点构成（先跑这个）
@@ -337,8 +359,8 @@ codegraph explore "<自然语言问题>" # 一次性拉相关上下文 + 调用�
 
 索引机制备忘（照此判读，别乱「修索引」）：
 
-- 当前 `30 files / 1,190 nodes / 3,297 edges`，`index_state=complete`，`indexed_with_version=1.6.0`、`extraction=25`（E19 后 `codegraph sync` 复核：`Index is up to date`）。
-- 节点构成：method 397、property 190、field 219、import 160、class 62、constant 50、enum_member 44、file 30、namespace 30、enum 8。**`import`/`namespace`/`file` 三类共 220 个是结构性噪声**，估工作量时用 970 这个「真实声明数」。
+- 当前 `33 files / 1,277 nodes / 3,536 edges`，`index_state=complete`（E20-2 后 `codegraph sync` 复核：`Index is up to date`）。
+- 节点构成：method 422、field 255、property 194、import 171、class 66、constant 51、enum_member 44、file 33、namespace 33、enum 8。**`import`/`namespace`/`file` 三类共 237 个是结构性噪声**，估工作量时用 1,040 这个「真实声明数」。
 - `unresolved_refs` 恒为大量 `status='failed'`——这是 BCL/WinForms 外部符号的常态，不是索引坏了；真正的坏信号是 `project_metadata.index_state <> 'complete'`。
 - 短名符号（`Run`、`Start`、`Write`、`ToString`、属性 getter）的边可能是伪造的跨层链接：拿它当分层结论前，先 `grep` 目标命名空间是否真被 import。
 - 仓库根的 `IDEA.md` 是本地草稿（已列入 `.gitignore` 的「Local scratch」段），**不提交、不参与索引**；`git status` 应保持干净。

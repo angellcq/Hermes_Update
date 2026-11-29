@@ -23,6 +23,8 @@ namespace HermesInstaller
         private bool _probing;
         private bool _networkBusy;
         private bool _hostsWarningShown;
+        private Ui.CliToolPanel _claudePanel;
+        private Ui.CliToolPanel _codexPanel;
 
         public MainForm()
         {
@@ -47,6 +49,7 @@ namespace HermesInstaller
             LoadSettingsToUi();
             UpdateButtons();
             WireEvents();
+            CreateCliToolPanels();
         }
 
         private void WireEvents()
@@ -87,6 +90,29 @@ namespace HermesInstaller
                 await RefreshEnvironmentAsync();
             };
             FormClosing += OnFormClosing;
+        }
+
+        /// <summary>
+        /// E20：Claude Code / Codex 两个 CLI 工具 Tab 页。面板自带独立日志与 Logger，
+        /// Hermes 界面与管线零改动；settingsProvider 每次操作取界面最新值，
+        /// 用户改了 npm registry 未点「应用」也生效。E20：允许与 Hermes 操作并发
+        /// （代理经 ProxyRuntime 引用计数共享），不再互斥禁用。
+        /// </summary>
+        private void CreateCliToolPanels()
+        {
+            _claudePanel = new Ui.CliToolPanel(
+                "Claude Code CLI", "@anthropic-ai/claude-code", "claude",
+                Color.FromArgb(217, 119, 6),
+                () => { ApplySettingsFromUi(); return _settings; });
+            _claudePanel.Dock = DockStyle.Fill;
+            claudeTab.Controls.Add(_claudePanel);
+
+            _codexPanel = new Ui.CliToolPanel(
+                "Codex CLI", "@openai/codex", "codex",
+                Color.FromArgb(15, 118, 110),
+                () => { ApplySettingsFromUi(); return _settings; });
+            _codexPanel.Dock = DockStyle.Fill;
+            codexTab.Controls.Add(_codexPanel);
         }
 
         private void InitializeSplitter()
@@ -873,7 +899,8 @@ namespace HermesInstaller
 
         private void OnFormClosing(object sender, FormClosingEventArgs e)
         {
-            if (_busy)
+            bool cliBusy = (_claudePanel != null && _claudePanel.IsBusy) || (_codexPanel != null && _codexPanel.IsBusy);
+            if (_busy || cliBusy)
             {
                 DialogResult answer = MessageBox.Show(this,
                     "操作正在进行，退出会中断安装。确定退出？",
@@ -891,6 +918,8 @@ namespace HermesInstaller
                 }
             }
 
+            if (_claudePanel != null) _claudePanel.Shutdown();
+            if (_codexPanel != null) _codexPanel.Shutdown();
             ApplySettingsFromUi();
             _settings.Save();
             _logger.Dispose();

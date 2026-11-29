@@ -11,18 +11,22 @@ namespace HermesInstaller.Core
     /// E14：SSH 代理的进程级单例。负责「按需起隧道 + 起本地 HTTP 桥 + 把代理灌进
     /// 进程默认代理与子进程环境变量」，并在操作结束时统一收摊。
     ///
-    /// 一个实例的生命周期 = 一次安装/升级操作。跨操作保留隧道没有意义：
-    /// 端口占用、跳板机会话超时、用户换了跳板机都会变成幽灵状态。
+    /// E20：生命周期从「一次操作」改为「引用计数」。Hermes 与两个 CLI 工具允许并发
+    /// 操作，共享同一条隧道：每个成功的 EnsureStartedAsync 计一次数，配对的 Stop()
+    /// 减一次，减到 0 才真的收摊——并发期间不会出现一边在用一边被停掉的幽灵断网。
+    /// StartGate 串行化「起隧道」本身，防两个并发 Ensure 各起一条隧道互相顶掉。
     /// </summary>
     public static class ProxyRuntime
     {
         private static readonly object Sync = new object();
+        private static readonly SemaphoreSlim StartGate = new SemaphoreSlim(1, 1);
         private static SshProxyTunnel _tunnel;
         private static LocalSocksHttpProxy _bridge;
         private static string _httpProxyUrl;
         private static int _socksPort;
         private static IWebProxy _previousProxy;
         private static string _lastError = string.Empty;
+        private static int _refCount;
 
         // E19-P2-6：收摊动作要留痕。原先 Stop() 一行日志都不写，离线读日志只能看到
         // 「操作到 bootstrap 附录就结束了」，代理何时撤、有没有撤全都无从判断。
@@ -75,7 +79,8 @@ namespace HermesInstaller.Core
 
         /// <summary>
         /// 按配置起代理。未启用返回 false（不视为错误）；启用但起不来返回 false 并写 LastError。
-        /// 已启动则直接返回 true（幂等）。
+        /// 已启动则直接返回 true（幂等）。每个返回 true 的调用都计一次使用者，
+        /// 必须有且只有一次配对的 Stop()。
         /// </summary>
         public static async Task<bool> EnsureStartedAsync(
             Settings settings, Logger logger, CancellationToken cancellationToken)
@@ -84,80 +89,90 @@ namespace HermesInstaller.Core
             {
                 return false;
             }
-            lock (Sync)
-            {
-                if (_bridge != null && _bridge.IsRunning)
-                {
-                    return true;
-                }
-            }
-
-            var tunnel = new SshProxyTunnel(settings, logger);
-            bool started;
+            await StartGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                started = await tunnel.StartAsync(cancellationToken).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                tunnel.Dispose();
-                throw;
-            }
-            catch (Exception ex)
-            {
-                tunnel.Dispose();
                 lock (Sync)
                 {
-                    _lastError = "SSH 隧道启动异常: " + ex.Message;
+                    if (_bridge != null && _bridge.IsRunning)
+                    {
+                        Interlocked.Increment(ref _refCount);
+                        return true;
+                    }
                 }
-                return false;
-            }
 
-            if (!started)
-            {
-                string reason = tunnel.LastError;
-                tunnel.Dispose();
-                lock (Sync)
+                var tunnel = new SshProxyTunnel(settings, logger);
+                bool started;
+                try
                 {
-                    _lastError = string.IsNullOrEmpty(reason) ? "SSH 隧道未能就绪" : reason;
+                    started = await tunnel.StartAsync(cancellationToken).ConfigureAwait(false);
                 }
-                return false;
-            }
-
-            var bridge = new LocalSocksHttpProxy(logger);
-            int httpPort = NormalizePort(settings.SshHttpPort, 1081);
-            if (!bridge.Start("127.0.0.1", tunnel.SocksPort, httpPort))
-            {
-                // 端口被占（例如上一轮残留）时退回系统分配，保证链路可用优先。
-                if (!bridge.Start("127.0.0.1", tunnel.SocksPort, 0))
+                catch (OperationCanceledException)
+                {
+                    tunnel.Dispose();
+                    throw;
+                }
+                catch (Exception ex)
                 {
                     tunnel.Dispose();
                     lock (Sync)
                     {
-                        _lastError = "本地 HTTP 代理启动失败（端口 " + httpPort + " 及随机端口均不可用）";
+                        _lastError = "SSH 隧道启动异常: " + ex.Message;
                     }
                     return false;
                 }
-            }
 
-            lock (Sync)
-            {
-                _tunnel = tunnel;
-                _bridge = bridge;
-                _httpProxyUrl = "http://127.0.0.1:" + bridge.Port;
-                _socksPort = tunnel.SocksPort;
-                _logger = logger;
-                _lastError = string.Empty;
-            }
+                if (!started)
+                {
+                    string reason = tunnel.LastError;
+                    tunnel.Dispose();
+                    lock (Sync)
+                    {
+                        _lastError = string.IsNullOrEmpty(reason) ? "SSH 隧道未能就绪" : reason;
+                    }
+                    return false;
+                }
 
-            ApplyProcessDefaults();
-            if (logger != null)
-            {
-                logger.Success(string.Format(
-                    "[PROXY] SSH 代理已启用：SOCKS5 127.0.0.1:{0}，HTTP {1}（git/npm/pip/electron 子进程同步生效）",
-                    tunnel.SocksPort, _httpProxyUrl));
+                var bridge = new LocalSocksHttpProxy(logger);
+                int httpPort = NormalizePort(settings.SshHttpPort, 1081);
+                if (!bridge.Start("127.0.0.1", tunnel.SocksPort, httpPort))
+                {
+                    // 端口被占（例如上一轮残留）时退回系统分配，保证链路可用优先。
+                    if (!bridge.Start("127.0.0.1", tunnel.SocksPort, 0))
+                    {
+                        tunnel.Dispose();
+                        lock (Sync)
+                        {
+                            _lastError = "本地 HTTP 代理启动失败（端口 " + httpPort + " 及随机端口均不可用）";
+                        }
+                        return false;
+                    }
+                }
+
+                lock (Sync)
+                {
+                    _tunnel = tunnel;
+                    _bridge = bridge;
+                    _httpProxyUrl = "http://127.0.0.1:" + bridge.Port;
+                    _socksPort = tunnel.SocksPort;
+                    _logger = logger;
+                    _lastError = string.Empty;
+                }
+
+                Interlocked.Increment(ref _refCount);
+                ApplyProcessDefaults();
+                if (logger != null)
+                {
+                    logger.Success(string.Format(
+                        "[PROXY] SSH 代理已启用：SOCKS5 127.0.0.1:{0}，HTTP {1}（git/npm/pip/electron 子进程同步生效）",
+                        tunnel.SocksPort, _httpProxyUrl));
+                }
+                return true;
             }
-            return true;
+            finally
+            {
+                StartGate.Release();
+            }
         }
 
         /// <summary>把代理写进给子进程的环境变量块（BuildEnvironment 调用）。</summary>
@@ -242,9 +257,35 @@ namespace HermesInstaller.Core
             }
         }
 
-        /// <summary>收摊：停桥、停隧道、恢复默认代理。可重复调用。</summary>
+        /// <summary>
+        /// 收摊：停桥、停隧道、恢复默认代理。与 EnsureStartedAsync 引用计数配对：
+        /// 还有别的操作在用（计数 &gt; 0）时只减不拆；计数为 0 才真的收摊；
+        /// 代理本来就没起（未配对的调用）时静默返回。
+        /// </summary>
         public static void Stop()
         {
+            int remaining = Interlocked.Decrement(ref _refCount);
+            if (remaining > 0)
+            {
+                Logger stillActive;
+                lock (Sync)
+                {
+                    stillActive = _logger;
+                }
+                if (stillActive != null)
+                {
+                    stillActive.Info(string.Format(
+                        "[PROXY] 仍有 {0} 个操作在共享代理，暂不收摊。", remaining));
+                }
+                return;
+            }
+            if (remaining < 0)
+            {
+                // 未配对的 Stop（代理从未起过）：归零即可，什么都不拆。
+                Interlocked.Exchange(ref _refCount, 0);
+                return;
+            }
+
             LocalSocksHttpProxy bridge;
             SshProxyTunnel tunnel;
             IWebProxy previous;
